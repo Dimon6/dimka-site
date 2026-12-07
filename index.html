@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДИМКА</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Playfair+Display:ital,wght@0,700;1,600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bk:#0b0b0b; --wh:#f3f1ec; --rd:#ff2d3d; --mut:#8d8d88;
+    --disp:'Anton', Impact, 'Arial Narrow', sans-serif;
+    --serif:'Playfair Display', Georgia, serif;
+    --txt:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{overflow-x:clip}
+  body{background:var(--bk);color:var(--wh);font-family:var(--txt);line-height:1.55;overflow-x:clip}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  a{color:inherit;text-decoration:none}
+
+  /* Шапка */
+  header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:1.3rem 3.2vw;color:#fff;mix-blend-mode:difference;opacity:0;transition:opacity 1s .4s}
+  body.ready header{opacity:1}
+  .logo{font-family:var(--disp);font-size:1.5rem;letter-spacing:.04em}
+  nav{display:flex;gap:2.4rem;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  nav a{position:relative}
+  nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+  nav a:hover::after,nav a.act::after{transform:scaleX(1);transform-origin:left}
+
+  /* Буквы заголовков */
+  .wd{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:top;padding:.04em 0 .1em}
+  .ch{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+  .in .ch{transform:none}
+
+  .ph{position:relative;overflow:hidden;background:#161616}
+  .ph img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .7s}
+  .ph:hover img{transform:scale(1.07);filter:grayscale(0) saturate(1.1)}
+  .tag{position:absolute;left:14px;bottom:14px;z-index:3;background:var(--wh);color:var(--bk);padding:.3rem .65rem;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;transform:translateY(160%);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+  .ph:hover .tag{transform:none}
+  .pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.4rem}
+  .pill{border:1px solid currentColor;border-radius:999px;padding:.42rem .95rem;font-size:.8rem;font-weight:600;transition:background .3s,color .3s,transform .3s}
+  .pill:hover{background:var(--rd);border-color:var(--rd);color:#fff;transform:translateY(-3px)}
+  .btn{display:inline-block;padding:1.1rem 2.5rem;background:var(--rd);color:#fff;font-weight:800;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;transition:transform .4s cubic-bezier(.3,1.5,.5,1),box-shadow .4s}
+  .btn:hover{box-shadow:0 0 40px rgba(255,45,61,.6);transform:scale(1.04)}
+
+  .rv{opacity:0;transform:translateY(40px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .clip{clip-path:inset(0 0 100% 0);transition:clip-path 1.3s cubic-bezier(.7,0,.2,1)}
+  .clip.in{clip-path:inset(0 0 0 0)}
+  .clip img{transform:scale(1.2);transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
+  .clip.in img{transform:none}
+
+  /* ===== HERO ===== */
+  #hero{position:relative;height:230vh}
+  .hero{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 72% 38%,#2b0b10 0%,var(--bk) 62%)}
+  .hero-title{position:absolute;left:3vw;bottom:14vh;font-family:var(--disp);font-size:clamp(6rem,27vw,30rem);line-height:.82;color:var(--rd);z-index:1;white-space:nowrap;will-change:transform}
+  .hero-ph{position:absolute;left:50%;top:50%;width:min(30vw,440px);height:72vh;z-index:2;will-change:transform;transform:translate(-50%,-50%)}
+  .hero-clip{position:absolute;inset:0;clip-path:inset(100% 0 0 0);transition:clip-path 1.4s cubic-bezier(.7,0,.2,1) .5s;overflow:hidden}
+  .hero.in .hero-clip{clip-path:inset(0 0 0 0)}
+  .hero-clip img{filter:grayscale(.25) contrast(1.1);transform:scale(1.25);transition:transform 2s cubic-bezier(.2,.7,.2,1) .5s}
+  .hero.in .hero-clip img{transform:scale(1)}
+  .hero-line{position:absolute;left:3vw;top:40%;height:1px;width:0;background:var(--wh);transition:width 1.4s cubic-bezier(.7,0,.2,1) 1.2s}
+  .hero.in .hero-line{width:18vw}
+  .hero-meta{position:absolute;left:3vw;right:3vw;bottom:5vh;z-index:3;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;will-change:transform,opacity}
+  .hero-sub{font-size:1.05rem;max-width:380px;opacity:0;transform:translateY(20px);transition:opacity 1s 1.5s,transform 1s 1.5s}
+  .hero.in .hero-sub{opacity:1;transform:none}
+  .cap{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;opacity:0;transition:opacity 1s 1.8s}
+  .hero.in .cap{opacity:.75}
+
+  /* Бегущая строка */
+  .marq{background:var(--rd);color:var(--bk);overflow:hidden;padding:1.2vh 0}
+  .marq .track{display:flex;width:max-content;animation:mq 26s linear infinite}
+  .marq .grp{display:flex;flex-shrink:0}
+  .marq span{font-family:var(--disp);font-size:clamp(2rem,5vw,4.5rem);line-height:1.05;padding:0 .4em;white-space:nowrap;text-transform:uppercase}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  .marq.alt{background:var(--wh)}
+
+  /* О себе */
+  .light{background:var(--wh);color:var(--bk);padding:14vh 3.2vw}
+  .about{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:3.5vw;align-items:center;max-width:1500px;margin:0 auto;min-height:90vh}
+  .vert{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--disp);font-size:clamp(4rem,9vw,9.5rem);line-height:.88;text-transform:uppercase;white-space:nowrap;margin:0 auto}
+  .a-left{display:flex;flex-direction:column;align-items:flex-start;gap:2rem;height:100%;justify-content:space-between}
+  .a-mid{height:82vh;width:100%}
+  .a-mid .tag{background:var(--bk);color:var(--wh)}
+  .a-right{padding-top:6vh}
+  .lead{font-size:1.35rem;font-weight:700;line-height:1.35;margin-bottom:1.3rem}
+  .txt{font-size:.98rem;line-height:1.75;opacity:.8;margin-bottom:1rem;max-width:460px}
+  .light .pill:hover{color:#fff}
+  .rule{height:1px;background:rgba(0,0,0,.25);margin:2rem 0 1rem}
+  .small{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+
+  /* Достижения: кинолента */
+  .films{position:relative;height:420vh;background:var(--bk)}
+  .films-stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 34vw;gap:4vw;padding:0 3.2vw;align-items:center;overflow:hidden}
+  .films-stick > div:first-child{min-width:0;overflow:hidden}
+  .big{font-family:var(--disp);font-size:clamp(4rem,11vw,11rem);line-height:.85;text-transform:uppercase}
+  .big.one{font-size:clamp(3.5rem,9vw,10rem);line-height:.85;white-space:nowrap;margin-bottom:4vh}
+  .ach-stack{position:relative;height:44vh;margin-top:4vh}
+  .ach{position:absolute;inset:0;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .ach.on{opacity:1;transform:none}
+  .ach h3{font-family:var(--serif);font-style:italic;font-size:clamp(1.8rem,3.4vw,3.2rem);line-height:1.05;margin-bottom:1rem}
+  .ach p{font-size:1rem;line-height:1.7;opacity:.82;max-width:520px}
+  .stats{display:flex;gap:2.2rem;margin-top:1.4rem;flex-wrap:wrap}
+  .stats div{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+  .stats b{display:block;font-family:var(--disp);font-size:2.4rem;font-weight:400;color:var(--rd);line-height:1}
+  .film-wrap{position:relative;height:100vh;overflow:hidden;border-left:1px solid #222}
+  .film{position:relative;padding:0 2.4vw;display:flex;flex-direction:column;gap:3vh;background:#070707;will-change:transform}
+  .film::before,.film::after{content:"";position:absolute;top:0;bottom:0;width:1.2vw;background:repeating-linear-gradient(to bottom,transparent 0 1.6vh,#e6e4dd 1.6vh 2.8vh,transparent 2.8vh 4.4vh);opacity:.5}
+  .film::before{left:.6vw}
+  .film::after{right:.6vw}
+  .frame{position:relative;aspect-ratio:4/3;overflow:hidden;background:#111}
+  .frame img{filter:grayscale(1) contrast(1.15);transition:filter .6s,transform 1s cubic-bezier(.2,.7,.2,1)}
+  .frame:hover img{filter:grayscale(0) contrast(1.05);transform:scale(1.06)}
+
+  /* Оригинал: горизонтальная секция */
+  .hs{position:relative;height:320vh;background:var(--wh);color:var(--bk)}
+  .hs-stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+  .h-track{display:flex;align-items:center;gap:5vw;padding:0 6vw;width:max-content;will-change:transform}
+  .h-intro{width:36vw;flex:0 0 auto}
+  .huge{font-family:var(--disp);font-size:clamp(3.5rem,8.5vw,9rem);line-height:.9;text-transform:uppercase;margin:1.2rem 0}
+  .hcard{flex:0 0 auto;width:28vw;margin:0}
+  .hcard .ph{aspect-ratio:4/5}
+  .hcard figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-top:1rem;font-family:var(--disp);font-size:1.9rem;text-transform:uppercase}
+  .hs .ph .tag{background:var(--bk);color:var(--wh)}
+  .hs .txt{opacity:.8}
+  .hs .pill:hover{color:#fff}
+  .lead{margin-top:0}
+
+  /* Контакты */
+  .contacts{background:var(--bk);padding:14vh 3.2vw 6vh;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .contacts .big{font-size:clamp(4rem,15vw,16rem);color:var(--wh)}
+  .c-row{display:flex;justify-content:space-between;align-items:flex-end;gap:4vw;margin-top:6vh;flex-wrap:wrap}
+  .c-row p{max-width:380px;line-height:1.7;font-size:1rem;opacity:.8}
+  .links{display:flex;gap:1.6rem;margin-top:1.6rem}
+  .links a{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:3px;transition:color .3s}
+  .links a:hover{color:var(--rd)}
+  .foot{margin-top:12vh;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .ch,.rv,.clip,.hero-clip,.clip img{transition:none!important}
+  }
+
+  @media (max-width:900px){
+    nav{display:none}
+    .hero-title{left:4vw;bottom:auto;top:16vh;font-size:clamp(5rem,30vw,9rem)}
+    .hero-ph{width:62vw;height:50vh;top:56%}
+    .hero-meta{flex-direction:column;align-items:flex-start;gap:.8rem;bottom:4vh}
+    .about{grid-template-columns:1fr;gap:4vh}
+    .vert{writing-mode:horizontal-tb;transform:none;font-size:clamp(3.5rem,18vw,6rem);height:auto}
+    .a-left{height:auto}
+    .a-mid{height:58vh}
+    .a-right{padding-top:0}
+    .films{height:auto}
+    .films-stick{position:static;height:auto;grid-template-columns:1fr;overflow:visible;padding:12vh 5vw}
+    .film-wrap{height:auto;overflow:visible;border-left:0}
+    .film{transform:none!important;flex-direction:row;overflow-x:auto;padding:0 4vw 2vh;gap:2vw}
+    .film::before,.film::after{display:none}
+    .frame{width:70vw;flex:0 0 auto}
+    .ach-stack{height:auto}
+    .ach{position:static;opacity:1;transform:none;margin-bottom:3rem}
+    .big.one{white-space:normal;font-size:clamp(3.5rem,18vw,6rem)}
+    .hs{height:auto}
+    .hs-stick{position:static;height:auto;overflow:visible;display:block;padding:12vh 0}
+    .h-track{transform:none!important;width:auto;overflow-x:auto;padding:0 5vw;gap:4vw;display:flex;align-items:flex-start}
+    .h-intro{width:82vw}
+    .hcard{width:72vw;scroll-snap-align:start}
+    .c-row{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ДИМКА®</div>
+  <nav>
+    <a href="#about">О себе</a>
+    <a href="#projects">Достижения</a>
+    <a href="#unique">Оригинал</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero">
+    <div class="hero-title" id="heroTitle" data-split>ДИМКА</div>
+    <div class="hero-ph" id="heroPh">
+      <div class="hero-clip"><img src="photos/8.jpg" alt="Димка"></div>
+    </div>
+    <div class="hero-line"></div>
+    <div class="hero-meta" id="heroMeta">
+      <p class="hero-sub">Тот самый. Вы уже видели, но ещё не смотрели как следует.</p>
+      <p class="cap">Харизма 100/10, большой член, большие яйца</p>
+    </div>
+  </div>
+</section>
+
+<div class="marq">
+  <div class="track">
+    <div class="grp"><span>Питер ✦ Харизма 100/10 ✦ Без лимита ✦ Оригинал ✦ Легенда подъезда ✦</span><span>Питер ✦ Харизма 100/10 ✦ Без лимита ✦ Оригинал ✦ Легенда подъезда ✦</span></div>
+    <div class="grp"><span>Питер ✦ Харизма 100/10 ✦ Без лимита ✦ Оригинал ✦ Легенда подъезда ✦</span><span>Питер ✦ Харизма 100/10 ✦ Без лимита ✦ Оригинал ✦ Легенда подъезда ✦</span></div>
+  </div>
+</div>
+
+<!-- О СЕБЕ -->
+<section id="about" class="light">
+  <div class="about">
+    <div class="a-left">
+      <h2 class="vert rv">Пацан с гетто</h2>
+    </div>
+    <div class="a-mid ph clip">
+      <img src="photos/2.jpg" alt="Димка">
+      <span class="tag">Пацан с гетто</span>
+    </div>
+    <div class="a-right rv">
+      <p class="lead">Прямиком с улиц, где каждый двор знает Димку по голосу.</p>
+      <p class="txt">Питерский монстр: спокойный снаружи, а внутри настоящее шоу. Говорит мало, смотрит много. Если уж начал разговор, заканчивать будут соседи, а не он.</p>
+      <p class="txt">Легенда подъезда, герой лифта, который работает по настроению. Знает каждого на районе, и каждый знает, что с ним лучше не спорить.</p>
+      <div class="pills">
+        <span class="pill">Питер</span><span class="pill">Легенда подъезда</span><span class="pill">Харизма</span><span class="pill">Молчаливый монстр</span>
+      </div>
+      <div class="rule"></div>
+      <p class="small">Снято на улице, в машине и на фоне Москвы-Сити</p>
+    </div>
+  </div>
+</section>
+
+<!-- ДОСТИЖЕНИЯ -->
+<section id="projects" class="films">
+  <div class="films-stick">
+    <div>
+      <h2 class="big one" data-split>Достижения</h2>
+      <div class="ach-stack">
+        <article class="ach on">
+          <h3>Чемпион по теннису</h3>
+          <p>Кубок стоит на самом видном месте. Мяч, правда, был футбольный, а сетка сделана из бабушкиного гамака, но судьи единогласно признали: подача мощная, особенно в ноги соперникам.</p>
+          <div class="stats"><div><b>1</b>титул</div><div><b>9/10</b>подач без промаха</div><div><b>3</b>раза кубок чистили</div></div>
+        </article>
+        <article class="ach">
+          <h3>Пиратский токен в Фортнайте</h3>
+          <p>Единственный пиратский токен в радиусе трёх дворов. Выдан за смелость, сарказм и умение вовремя сказать «я же говорил». Остальные игроки смотрят с уважением и лёгкой завистью.</p>
+          <div class="stats"><div><b>1</b>токен на руках</div><div><b>100%</b>самоуверенности</div><div><b>0</b>раз отдал токен</div></div>
+        </article>
+        <article class="ach">
+          <h3>МС по воздухоплаванию</h3>
+          <p>Поднимался на такие высоты, что соседи внизу казались кнопками. Приземлялся мягко, по крайней мере, в собственном описании. Инструктор до сих пор просит не рассказывать подробности полётов.</p>
+          <div class="stats"><div><b>7</b>мягких приземлений</div><div><b>1</b>шарик, один полёт</div><div><b>100%</b>без паники</div></div>
+        </article>
+        <article class="ach">
+          <h3>Чемпион по карманному бильярду</h3>
+          <p>Стол в кармане, шары в кармане, соперники в растерянности. Побеждал всех, кто смел вызвать на партию, включая тех, кто пришёл со своим кием. Правила простые: бьёшь точно или не бьёшь вообще.</p>
+          <div class="stats"><div><b>100%</b>партий выиграно</div><div><b>1</b>кий, зато любимый</div><div><b>0</b>проигранных партий</div></div>
+        </article>
+      </div>
+    </div>
+    <div class="film-wrap">
+      <div class="film" id="film">
+        <div class="frame"><img src="photos/9.jpg" alt="Димка"></div>
+        <div class="frame"><img src="photos/10.jpg" alt="Димка"></div>
+        <div class="frame"><img src="photos/13.jpg" alt="Димка"></div>
+        <div class="frame"><img src="photos/4.jpg" alt="Димка"></div>
+        <div class="frame"><img src="photos/1.jpg" alt="Димка"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marq alt">
+  <div class="track">
+    <div class="grp"><span>Теннис ✦ Фортнайт ✦ Воздухоплавание ✦ Бильярд ✦ Единственный ✦</span><span>Теннис ✦ Фортнайт ✦ Воздухоплавание ✦ Бильярд ✦ Единственный ✦</span></div>
+    <div class="grp"><span>Теннис ✦ Фортнайт ✦ Воздухоплавание ✦ Бильярд ✦ Единственный ✦</span><span>Теннис ✦ Фортнайт ✦ Воздухоплавание ✦ Бильярд ✦ Единственный ✦</span></div>
+  </div>
+</div>
+
+<!-- ОРИГИНАЛ: горизонтальный скролл -->
+<section id="unique" class="hs">
+  <div class="hs-stick">
+    <div class="h-track" id="htrack">
+      <div class="h-intro">
+        <h2 class="huge" data-split>Неповторимый, единственный</h2>
+        <p class="lead">Формы сломали, инструкции потеряли. Таких не выпускают серийно.</p>
+        <p class="txt">Если и выпустят ещё кого-то похожего, пусть сразу знают, кто здесь первый. Оригинал всегда дороже копии, и пока что копий не замечено.</p>
+        <div class="pills"><span class="pill">Особенный</span><span class="pill">Сам по себе</span><span class="pill">Ни на кого не похож</span></div>
+      </div>
+      <figure class="hcard">
+        <div class="ph clip"><img src="photos/14.jpg" alt="Димка"><span class="tag">Оригинал</span></div>
+        <figcaption>Один</figcaption>
+      </figure>
+      <figure class="hcard">
+        <div class="ph clip"><img src="photos/12.jpg" alt="Димка"><span class="tag">Без лимита</span></div>
+        <figcaption>На всех</figcaption>
+      </figure>
+      <figure class="hcard">
+        <div class="ph clip"><img src="photos/7.jpg" alt="Димка"><span class="tag">Не копировать</span></div>
+        <figcaption>Не копия</figcaption>
+      </figure>
+      <figure class="hcard">
+        <div class="ph clip"><img src="photos/3.jpg" alt="Димка"><span class="tag">Харизма</span></div>
+        <figcaption>Оригинал</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- КОНТАКТЫ -->
+<section id="contacts" class="contacts">
+  <h2 class="big" data-split>Контакты.</h2>
+  <div class="c-row">
+    <div>
+      <p>Не пропустите. Второго не будет. Если вы дочитали до этого места, значит, уже подписаны.</p>
+      <div class="links">
+        <a href="https://t.me/Dimkaloshpedzxc" target="_blank" rel="noopener">@Dimkaloshpedzxc</a>
+      </div>
+    </div>
+    <a class="btn" href="https://t.me/Dimkaloshpedzxc" target="_blank" rel="noopener">Написать Димке</a>
+  </div>
+  <p class="foot">© ДИМКА. Все права на мою красоту защищены.</p>
+</section>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = () => innerWidth < 900;
+
+  // Разбивка заголовков на буквы
+  $$('[data-split]').forEach(el => {
+    const txt = el.textContent.trim();
+    el.textContent = '';
+    el.setAttribute('aria-label', txt);
+    let i = 0;
+    const words = txt.split(' ');
+    words.forEach((w, wi) => {
+      const wd = document.createElement('span');
+      wd.className = 'wd';
+      wd.setAttribute('aria-hidden', 'true');
+      [...w].forEach(ch => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = ch;
+        s.style.transitionDelay = (i++ * 30) + 'ms';
+        wd.appendChild(s);
+      });
+      el.appendChild(wd);
+      if (wi < words.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  // Старт
+  setTimeout(() => { document.body.classList.add('ready'); $('.hero').classList.add('in'); }, 150);
+
+  // Появление блоков при прокрутке
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .2 });
+  $$('.rv, .clip, [data-split]').forEach(el => io.observe(el));
+
+  // Подсветка пункта меню
+  const navA = $$('nav a');
+  const secIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) navA.forEach(a => a.classList.toggle('act', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  ['about', 'projects', 'unique', 'contacts'].forEach(id => secIO.observe(document.getElementById(id)));
+
+  // Скролл-анимации
+  const hero = $('#hero'), heroTitle = $('#heroTitle'), heroPh = $('#heroPh'), heroMeta = $('#heroMeta');
+  const fs = $('#projects'), fl = $('#film'), achs = $$('.ach');
+  const hs = $('#unique'), ht = $('#htrack');
+
+  function update() {
+    if (reduce) return;
+
+    // Hero: заголовок уезжает влево, фото растёт и перекрывает текст
+    const hr = hero.getBoundingClientRect();
+    const hp = clamp(-hr.top / (hero.offsetHeight - innerHeight));
+    heroTitle.style.transform = `translateX(${-hp * 22}vw)`;
+    heroPh.style.transform = `translate(-50%, calc(-50% - ${hp * 12}vh)) scale(${1 + hp * .35})`;
+    heroMeta.style.opacity = 1 - clamp(hp * 1.5);
+    heroMeta.style.transform = `translateY(${hp * 40}px)`;
+
+    if (!mobile()) {
+      // Кинолента и смена достижений
+      const fr = fs.getBoundingClientRect();
+      const fp = clamp(-fr.top / (fs.offsetHeight - innerHeight));
+      fl.style.transform = `translateY(${-fp * Math.max(0, fl.offsetHeight - innerHeight)}px)`;
+      const idx = Math.min(achs.length - 1, Math.floor(fp * achs.length));
+      achs.forEach((a, n) => a.classList.toggle('on', n === idx));
+
+      // Горизонтальная секция
+      const hr2 = hs.getBoundingClientRect();
+      const hp2 = clamp(-hr2.top / (hs.offsetHeight - innerHeight));
+      ht.style.transform = `translateX(${-hp2 * Math.max(0, ht.scrollWidth - innerWidth)}px)`;
+    } else {
+      fl.style.transform = '';
+      ht.style.transform = '';
+    }
+  }
+
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(() => { update(); ticking = false; }); }
+  }, { passive: true });
+  addEventListener('resize', update);
+  update();
+</script>
+</body>
+</html>
